@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self';script-src 'self';style-src 'self' 'unsafe-inline';img-src 'self' data: blob: https:;connect-src 'self' https://api.github.com https://gist.githubusercontent.com https://graphql.anilist.co https://www.wikidata.org https://s4.anilist.co https://*.steamstatic.com;base-uri 'none';form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<title>Nafuda</title>
+<meta name="description" content="A wall of name tags for every anime, manhwa and game you finish.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f0e0e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Nafuda">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header id="sky">
+  <svg id="art" viewBox="0 0 300 360" aria-hidden="true">
+    <g id="disc"></g>
+    <path class="hill" d="M-60 342C20 322 92 330 150 316S262 300 420 318V362H-60Z"/>
+    <g class="ronin">
+      <path d="M133 268 194 240 197 246 136 274Z"/>
+      <path d="M197 186C184 192 178 206 174 224L160 296C158 306 156 312 152 318L166 314 172 319 183 315 192 320 203 316 215 320 226 316 238 319 251 314C246 290 243 262 238 236 235 214 230 196 217 187Z"/>
+      <path d="M181 318 183 330H196L195 318ZM214 318 216 330H229L227 318Z"/>
+      <path d="M230 226 262 205 265 210 234 231Z"/><path d="M228 223 238 233 235 236 225 226Z"/>
+      <path d="M198 172H217V190H198Z"/>
+      <path d="M160 180C176 170 194 156 206 151 209 150 211 150 214 151 226 157 242 170 257 182 240 188 224 189 208 189S174 187 160 180Z"/>
+      <path class="scarf" d="M197 186C204 191 214 191 220 187L221 193C212 198 202 197 195 193ZM196 189C180 184 168 192 152 187 141 184 134 188 124 185 133 194 143 192 151 195 141 197 136 201 128 201 143 207 156 201 168 201S187 199 197 194Z"/>
+    </g>
+    <path class="grass" d="M40 330q-3-14-9-20M44 329q1-16 6-24M49 330q5-10 12-14M104 326q-2-12-8-18M108 325q2-13 7-19M258 318q-2-14-8-22M262 318q1-18 7-27M267 318q6-10 13-13M284 319q-1-10-5-15M288 319q3-11 9-15"/>
+  </svg>
+  <div id="crows" aria-hidden="true"></div>
+  <div class="top">
+    <button id="bFind" aria-label="Search your titles"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></button>
+    <button id="bView"></button>
+    <button id="bMenu" aria-label="Lists and backup"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+  </div>
+  <div class="count"><b id="n">0</b><p id="what"></p><p id="more"></p></div>
+</header>
+<main>
+  <div id="findRow" hidden><input id="find" type="search" placeholder="Search your titles" aria-label="Search your titles" autocomplete="off"><button id="findX">Close</button></div>
+  <div class="bar"><div id="chips"></div><button id="bSort"></button></div>
+  <section id="wall" aria-live="polite"></section>
+</main>
+<button id="add" aria-label="Add a title"><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg></button>
+<nav id="nav" aria-label="Lists"></nav>
+<dialog id="sheet"></dialog>
+<dialog id="menu"></dialog>
+<dialog id="install"></dialog>
+<div id="toast" role="status"></div>
+<div id="slash" aria-hidden="true"></div>
+<script src="app.js"></script>
+</body>
+</html>
