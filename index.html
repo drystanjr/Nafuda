@@ -22,16 +22,17 @@
   <div id="pics" aria-hidden="true"><img class="scene" data-s="sun" alt=""><img class="scene" data-s="moon" alt=""><img class="scene" data-s="eclipse" alt=""><img class="scene" data-s="film" alt=""></div>
   <svg id="art" viewBox="0 0 800 430" preserveAspectRatio="xMaxYMax slice" aria-hidden="true"><g id="lights"></g></svg>
   <div id="crows" aria-hidden="true"></div>
+  <div class="sign"><i></i><h1 id="name"></h1><b id="n">0</b><p id="what"></p></div>
+</header>
+<div id="beam" aria-hidden="true"></div>
+<main>
+  <div class="bar"><button id="bSort"></button>
   <div class="top">
     <button id="bFind" aria-label="Search your titles"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></button>
     <button id="bView"></button>
     <button id="bMenu" aria-label="Your lists, sync and backup"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
-  </div>
-  <div class="count"><b id="n">0</b><p id="what"></p><p id="more"></p></div>
-</header>
-<main>
-  <div id="findRow" hidden><input id="find" type="search" placeholder="Search your titles" aria-label="Search your titles" autocomplete="off"><button id="findX">Close</button></div>
-  <div class="bar"><div id="chips"></div><button id="bSort"></button></div>
+  </div></div>
+  <div id="findRow" hidden><div class="row"><input id="find" type="search" placeholder="Search your titles" aria-label="Search your titles" autocomplete="off"><button id="findX">Close</button></div><div id="chips"></div></div>
   <section id="wall" aria-live="polite"></section>
 </main>
 <button id="add" aria-label="Add a title"><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg></button>

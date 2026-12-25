@@ -11,7 +11,7 @@
 
 ![Nafuda on a phone, in four worlds](cover.jpg)
 
-In old Japanese dojos, every member's name hangs on the wall on a wooden tag, a *nafuda*. This app does the same for the things you watch, read and play.
+In Japanese dojos, every member's name hangs on the wall on a wooden tag, a *nafuda*, in order of rank. This app does the same for the things you watch, read and play: your perfect 10s hang first, and a small plaque marks each rank after them.
 
 ## Four worlds
 
@@ -27,9 +27,11 @@ In old Japanese dojos, every member's name hangs on the wall on a wooden tag, a 
 ## What it does
 
 - **Rate from 1 to 10.** Tags go from red to green, so the wall shows what was good at a glance.
+- **Keep your place.** What you are in the middle of is a plank that fills up. Tap +1 after each episode or chapter.
 - **Track everything:** finished, in progress, up next, or dropped (the tag gets cut in half).
 - **Finds titles for you,** with covers and years.
 - **Make it yours.** Rename, reorder, delete or add lists, and choose a world for each.
+- **Living pictures.** The scarf waves, petals fall, the robot blinks, the film counts down. You can switch it off.
 - **Works offline** once it is on your Home Screen.
 - **Syncs your devices** through your own GitHub account, if you turn it on.
 - **Share your wall** with a link that friends can look at but not change.
