@@ -384,3 +384,30 @@ dialog{border-radius:0;box-shadow:inset 0 6px var(--r2)}[data-world=eclipse] dia
 .who{margin:14px 0 0;padding:0 max(16px,calc(50vw - 544px));font-size:16px}@media(min-width:960px) and (min-height:540px){.who{padding:0 58px}}
 /* wide screens: move the picture aside so the sign covers nobody */
 @media(min-width:960px) and (min-height:540px){body{--sx:66px}body[data-world=eclipse]{--sx:30px}.scene,#art{width:calc(100% + var(--sx))}.mov{right:calc(var(--sx)*-1)}.sign{width:82px;left:22px}.sign h1{font-size:var(--n,44px)}.sign b,[data-world=film] .sign b{width:52px;height:52px;font-size:31px;line-height:53px}}
+
+
+/* phones only, upright or sideways: smaller tags and a lower bottom menu. Tablets and computers never read this. */
+@media(max-width:699px),(max-height:500px) and (pointer:coarse){
+  :root{--k:.86;--dock:calc(var(--sab)*.65)}
+  .tags,.tags.ranked{--h:164px;--gap:34px;--w:49px;column-gap:8px}.tags{grid-template-columns:repeat(auto-fill,minmax(49px,1fr))}
+  .tag{max-width:60px}.ranked .tag.done.r10{--k:.9}
+  .face>span{inset:19px 4px 32px;font-size:max(11px,calc(var(--fs)*var(--k,1)*var(--k2,1)))}
+  [data-world=moon] .face>span{inset:20px 4px 37px}[data-world=eclipse] .face>span{inset:22px 5px 33px}[data-world=film] .face>span{inset:14px 10px 34px}
+  .ranked .tag.r:not(.r10) .face>span,.ranked .tag.next .face>span{bottom:11px}[data-world=moon] .ranked .tag.r:not(.r10) .face>span,[data-world=moon] .ranked .tag.next .face>span{bottom:20px}
+  .face>em{min-width:22px;height:22px;font-size:13px;line-height:22px;bottom:7px}.face>em.p{font-size:12px}[data-world=moon] .face>em{min-width:24px;height:24px;line-height:24px;bottom:11px}
+  [data-world] .tag.done.r10>em{width:42px;height:45px;line-height:45px;font-size:16px;bottom:6px;margin-left:-21px}[data-world=sun] .tag.done.r10>em{padding-top:10px!important}[data-world=moon] .tag.done.r10>em{bottom:8px}
+  [data-world] .tag.done.r10 .face>span{bottom:54px}
+  .pair{gap:6px}.rank{width:27px;height:51px}.rank b{font-size:21px}[data-world=film] .rank b{font-size:24px}.rank.txt{width:22px}.rank.txt b{font-size:18px}[data-world=film] .rank.txt b{font-size:20px}
+  .long,.long span{min-height:56px}.long span{padding:7px 14px;gap:2px}.long b{font-size:19px}[data-world=film] .long b{font-size:22px}.long small{font-size:13px}.one{width:52px;font-size:21px}
+  .top svg{width:22px;height:22px}
+  #nav{padding-right:78px}#nav::before{height:calc(50px + var(--dock))}
+  #nav button{flex-basis:58px;height:calc(50px + var(--dock));padding-bottom:var(--dock);font-size:12px;gap:3px}#nav svg{width:21px;height:21px}
+  #nav [aria-current=true]{height:calc(62px + var(--dock));font-size:13px}
+  #add{right:10px;width:58px;height:calc(74px + var(--dock));padding-bottom:calc(var(--dock)*.6)}#add svg{width:28px;height:28px;margin-top:7px}
+  #toast{right:16px;bottom:calc(84px + var(--dock))}
+  #prev{height:206px}#prev .tag{--h:164px;--k:.86}
+  #prev .tag.done.r10>em{width:42px!important;height:45px!important;line-height:45px!important;font-size:16px!important;margin-left:-21px!important}
+  /* 55 letters or more: a wider tag, so no word is lost */
+  .ranked .tag[style*="--fs:13px"]{width:66px;max-width:none}.ranked .tag.done.r10[style*="--fs:13px"]{width:94px}
+  .tags:not(.ranked) .tag[style*="--fs:13px"]{grid-column:span 2;width:94px;max-width:none}
+}
