@@ -67,7 +67,6 @@ const TEXT={"Credits":"Авторы",
 "Finished by year":"Закончено по годам",
 "{0} without a date":"{0} без даты",
 "Counted from {0} of {1} tags. The others have no number saved.":"Посчитано по {0} из {1} табличек. У остальных число не записано.",
-"just started":"только начато",
 "Just started":"Только начато",
 "of":"из",
 "One more":"Ещё одна",
@@ -152,7 +151,8 @@ const TEXT={"Credits":"Авторы",
 "On":"Вкл.",
 "Off":"Выкл.",
 "Lake in the menu":"Озеро в меню",
-"By the clock":"По времени",
+"Auto":"Авто",
+"Auto follows the sun, so winter evenings come earlier.":"Авто следит за солнцем, поэтому зимой вечер наступает раньше.",
 "Morning":"Утро",
 "Day":"День",
 "Evening":"Вечер",
@@ -368,23 +368,30 @@ let HOME=!RO,want,moving=0;const VEIL=$('veil'),nap=t=>new Promise(k=>setTimeout
 if(RO)document.body.classList.remove('home');else document.body.dataset.world='menu';
 const FONT={sun:'Antique',moon:'Hahmlet',eclipse:'Neon',film:'Bebas'};
 const type=w=>document.fonts?.load(`20px ${FONT[w]}`,RU?'Aя':'A').catch(()=>{});
-/* the title you touched last in a list */
-const recent=l=>{const i=S.items.filter(i=>i.list===l.id&&(i.status==='now'||i.status==='done')).reduce((a,b)=>!a||(b.mod||0)>(a.mod||0)||(b.mod||0)===(a.mod||0)&&b.at>a.at?b:a,null);if(!i)return'';
-  const u=(KIND[l.kind]||KIND.watch).unit,t=i.title.length>34?i.title.slice(0,32).trim()+'…':i.title;return t+', '+(i.status==='done'?say('finished'):i.cur?u==='Hours'?i.cur+' '+many(i.cur,u):say(u).toLowerCase()+' '+i.cur:say('just started'))};
 /* a small dot on the gear: green when every device has the same wall, red when something is wrong */
 function dot(){const s=!Y.key?'':Y.err?navigator.onLine===false?'off':'bad':Y.msg?'ok':'';$('hSet').dataset.s=s;$('hSet').setAttribute('aria-label',say('Settings')+(s==='bad'?', '+say('sync has a problem'):''))}
 /* the lake follows the clock */
 const WIDE=matchMedia('(min-aspect-ratio:3/4)');let wk=0;
 async function water(){
-  if(RO)return;let t=lake.now(),u=lake.src(t,WIDE.matches);const old=document.querySelector('.lk');if(old.dataset.u===u)return;const k=++wk;
+  if(RO)return;let t=lake.now(),u=lake.src(t,WIDE.matches);if(water.u===u)return;water.u=u;
   const load=async u=>{const im=new Image();im.className='lk';im.alt='';im.dataset.u=u;im.src=u;await im.decode();return im};let im;
-  try{im=await load(u)}catch{t='dusk';u=lake.src(t,WIDE.matches);if(old.dataset.u===u)return;try{im=await load(u)}catch{return}}
-  if(k!==wk)return;document.documentElement.dataset.t=t;if(HOME)tint();old.after(im);
-  if(!old.dataset.u||!HOME||calm())return old.remove();
-  im.animate([{opacity:0},{opacity:1}],{duration:900,easing:'ease-in-out'});setTimeout(()=>old.remove(),920);
+  try{im=await load(u)}catch{if(water.u!==u)return;water.u='';if(document.querySelector('.lk').dataset.u)return;t='dusk';try{im=await load(lake.src(t,WIDE.matches))}catch{return}if(water.u)return}
+  if(water.u&&water.u!==u)return; /* another one was asked for meanwhile */
+  const old=[...document.querySelectorAll('.lk')],first=!old[0].dataset.u;document.documentElement.dataset.t=t;if(HOME)tint();old.at(-1).after(im);living(t);
+  if(first||!HOME||calm())return old.forEach(e=>e.remove());
+  im.animate([{opacity:0},{opacity:1}],{duration:900,easing:'ease-in-out'});setTimeout(()=>old.forEach(e=>e.remove()),920);
+}
+/* what moves on the lake at this hour: mist, sun on the ripples, a warm shimmer, fireflies */
+function living(t){
+  const e=$('lv');e.className=t;if(still.matches){e.innerHTML='';return}
+  const dot=(n,f)=>Array.from({length:n},(_,k)=>{const v=f(k);return `<i style="${Object.entries(v).map(([a,b])=>`--${a}:${typeof b==='number'?+b.toFixed(3):b}`).join(';')}"></i>`}).join('');
+  e.innerHTML=t==='dawn'?dot(4,k=>({x:[-.1,.12,-.05,.08][k],y:[50.5,55,58.5,63][k],w:[.62,.5,.56,.44][k],h:[.075,.06,.055,.05][k],o:[.66,.5,.4,.26][k],t:[34,27,41,31][k]+'s',d:-[9,17,4,22][k]+'s'}))
+    :t==='day'?dot(16,k=>({x:R(-.2,.24),y:R(61,72),s:R(.5,1.15),t:R(1.8,3.6)+'s',d:-R(0,4)+'s'}))
+    :t==='dusk'?dot(8,k=>({x:R(-.035,.035),y:62.2+k*1.15,w:R(.05,.12),t:R(2.2,4.2)+'s',d:-R(0,4)+'s'}))
+    :dot(13,k=>({x:R(-.21,.21),y:R(44,66),a:R(-.05,.05),b:R(-.05,.02),c:R(-.05,.05),e:R(-.06,.03),s:R(.7,1.25),t:R(9,17)+'s',d:-R(0,16)+'s',f:R(2.6,4.6)+'s'}));
 }
 const tint=()=>{const c=lake.ink[document.documentElement.dataset.t];document.documentElement.style.background=c;document.querySelector('meta[name=theme-color]').content=c};
-WIDE.addEventListener('change',water);setInterval(()=>{if(!document.hidden)water()},60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)water()});
+WIDE.addEventListener('change',water);setInterval(()=>{if(!document.hidden)water()},30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)water()});for(const e of['pageshow','focus'])addEventListener(e,()=>water());
 /* sounds, made on the spot. Off until you turn them on, and they never stop your music */
 let ear,earT;const wave=(f,to,at,len,vol,type='sine')=>{const o=ear.createOscillator(),g=ear.createGain(),t=ear.currentTime+.015+at;o.type=type;o.frequency.setValueAtTime(f,t);if(to!==f)o.frequency.exponentialRampToValueAtTime(to,t+len*.6);
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.006);g.gain.exponentialRampToValueAtTime(.0004,t+len);o.connect(g).connect(ear.destination);o.start(t);o.stop(t+len+.02)};
@@ -401,7 +408,7 @@ function sound(n){if(pref('snd')!=='1')return;try{if(navigator.audioSession)navi
   const go=()=>SOUND[n]();if(ear.state==='running')go();else ear.resume().then(go).catch(()=>{});clearTimeout(earT);earT=setTimeout(()=>ear.suspend(),4000)}catch{}}
 function home(){
   const n=l=>S.items.filter(i=>i.list===l.id&&i.status==='done').length;
-  $('hList').innerHTML=S.lists.map(l=>`<button data-l="${esc(l.id)}" class="${l.id===S.list?'on':''}${nm(l).length>9?' long':''}"><b>${esc(nm(l))}</b><i>${n(l)}<u> ${say('finished')}</u></i></button>${l.id===S.list&&recent(l)?`<small class="lt">${esc(recent(l))}</small>`:''}`).join('');
+  $('hList').innerHTML=S.lists.map(l=>`<button data-l="${esc(l.id)}" class="${l.id===S.list?'on':''}${nm(l).length>9?' long':''}"><b>${esc(nm(l))}</b><i>${n(l)}<u> ${say('finished')}</u></i></button>`).join('');
   $('hList').style.setProperty('--k',Math.max(4,S.lists.length));$('home').classList.toggle('calm',!!S.still);$('home').scrollLeft=0;dot();
 }
 /* touch the water and it answers */
@@ -709,12 +716,13 @@ function menu(){ /* everything that belongs to no single list */
   const c=l=>S.items.filter(i=>i.list===l.id).length;
   const last=S.backedUp?say('Last backup {0}.',new Date(S.backedUp).toLocaleDateString(dates(),{day:'numeric',month:'long',year:'numeric'}).replace(/\s?г\.$/,'')):say('No backup yet.');
   $('menu').innerHTML=`<div class="in"><div class="hd"><h2>${say('Settings')}</h2><button class="x" aria-label="${say('Close')}">${X}</button></div>
-   <div class="rows acts"><button type="button" id="gSync"><b>${say('Sync your devices')}</b><small>${Y.key?esc(Y.msg||say('On')):say('Off')}</small></button>${still.matches||!CSS.supports('width:1cqw')?'':`<button type="button" id="gLive" aria-pressed="${!S.still}"><b>${say('Moving pictures')}</b><small>${S.still?say('Off'):say('On')}</small></button>`}<button type="button" id="gTime"><b>${say('Lake in the menu')}</b><small>${say(TIMES[pref('time')]||'By the clock')}</small></button><button type="button" id="gSnd" aria-pressed="${pref('snd')==='1'}"><b>${say('Sounds')}</b><small>${pref('snd')==='1'?say('On'):say('Off')}</small></button><button type="button" id="gLang"><b>${say('Language')}</b><small>${RU?'Русский':'English'}</small></button><button type="button" id="gCred"><b>${say('Credits')}</b><small></small></button></div>
+   <div class="rows acts"><button type="button" id="gSync"><b>${say('Sync your devices')}</b><small>${Y.key?esc(Y.msg||say('On')):say('Off')}</small></button>${still.matches||!CSS.supports('width:1cqw')?'':`<button type="button" id="gLive" aria-pressed="${!S.still}"><b>${say('Moving pictures')}</b><small>${S.still?say('Off'):say('On')}</small></button>`}<button type="button" id="gSnd" aria-pressed="${pref('snd')==='1'}"><b>${say('Sounds')}</b><small>${pref('snd')==='1'?say('On'):say('Off')}</small></button><button type="button" id="gLang"><b>${say('Language')}</b><small>${RU?'Русский':'English'}</small></button><button type="button" id="gCred"><b>${say('Credits')}</b><small></small></button></div>
+   <div id="gTime"><div class="lab">${say('Lake in the menu')}</div><div class="seg">${['',...Object.keys(TIMES)].map(t=>`<button type="button" data-t2="${t}" aria-pressed="${(TIMES[pref('lake')]?pref('lake'):'')===t}">${say(TIMES[t]||'Auto')}</button>`).join('')}</div><p class="note">${say('Auto follows the sun, so winter evenings come earlier.')}</p></div>
    <div><div class="lab">${say('Your lists')}</div><div class="rows acts mine">${S.lists.map(l=>`<button type="button" data-e="${esc(l.id)}"><svg viewBox="0 0 22 22" style="color:var(--acc)">${ICON[l.sky]}</svg><b>${esc(nm(l))}</b><small>${say('{0}, edit',c(l))}</small></button>`).join('')}</div></div>
    <div style="display:grid;gap:10px"><p class="note">${last} ${say('A backup is one file with everything in it.')}</p>
    <div class="go" style="grid-template-columns:1fr 1fr"><button class="btn" id="out">${say('Back up')}</button><button class="btn q" id="inn">${say('Restore')}</button></div><input type="file" id="inf" accept=".json,application/json" hidden></div></div>`;
   if($('gLive'))$('gLive').onclick=()=>{S.still=!S.still;$('gLive').setAttribute('aria-pressed',!S.still);$('gLive').lastChild.textContent=S.still?say('Off'):say('On');saveSet();home()};
-  $('gTime').onclick=()=>{const k=['',...Object.keys(TIMES)],t=k[(k.indexOf(pref('time'))+1)%k.length];pref('time',t);lake.kept=t;$('gTime').lastChild.textContent=say(TIMES[t]||'By the clock');water()};
+  $('gTime').onclick=e=>{const b=e.target.closest('[data-t2]');if(!b)return;const t=b.dataset.t2;pref('lake',t);lake.kept=t;for(const x of $('gTime').querySelectorAll('button'))x.setAttribute('aria-pressed',x===b);water()};
   $('gSnd').onclick=()=>{const on=pref('snd')!=='1';pref('snd',on?'1':'0');$('gSnd').setAttribute('aria-pressed',on);$('gSnd').lastChild.textContent=say(on?'On':'Off');sound('drop')};
   $('gLang').onclick=()=>{RU=!RU;pref('lang',RU?'ru':'en');words();draw();menu();if(Y.key){Y.msg='';sync().then(()=>{if($('gSync'))$('gSync').lastChild.textContent=Y.msg})}for(const w of SKIES)type(w)};
   $('gCred').onclick=credits;
@@ -918,6 +926,7 @@ function words(){document.documentElement.lang=RU?'ru':'en';
   for(const[k,t]of Object.entries({hAdd:'Add a list',hShare:'Share my wall',findX:'Close'}))$(k).textContent=say(t);
   for(const[k,t]of Object.entries({home:'Menu',hSet:'Settings',hList:'Your lists',bFind:'Search your titles',sum:'This list in numbers',find:'Search your titles',add:'Add a title',nav:'Lists',bHome:'Back to the menu'}))$(k).setAttribute('aria-label',say(t));
   $('find').placeholder=say('Search your titles')}
+try{localStorage.removeItem('nafuda-time')}catch{}
 words();water();
 
 (async()=>{

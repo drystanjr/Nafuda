@@ -15,7 +15,7 @@ In Japanese dojos, every member's name hangs on the wall on a wooden tag, a *naf
 
 It opens like a video game: two crossed katanas standing in a calm lake, and a menu with your lists. Touch the water and it answers.
 
-The lake follows your clock: a pink morning, a blue day, a sunset, and a night with a full moon.
+The lake follows the sun where you live: mist and a heron in the morning, bright clouds and a boat by day, a huge red sun behind the blades in the evening, and a full moon with paper lanterns on the water at night. It knows that winter evenings come early.
 
 ![The same lake in the morning, by day, in the evening and at night](lakes.jpg)
 
