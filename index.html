@@ -16,13 +16,12 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <link rel="preload" href="antique.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="menu-tall.webp" as="image" media="(max-aspect-ratio:2999/4000)">
-<link rel="preload" href="menu-wide.webp" as="image" media="(min-aspect-ratio:3/4)">
-<link rel="stylesheet" href="app.css?v=23">
+<script src="time.js?v=25"></script>
+<link rel="stylesheet" href="app.css?v=25">
 </head>
 <body class="home" data-world="menu">
 <section id="home" aria-label="Menu">
-  <div id="stage" aria-hidden="true"><picture><source media="(min-aspect-ratio:3/4)" srcset="menu-wide.webp"><img src="menu-tall.webp" alt=""></picture><i class="ring" style="--x:-0.115;--y:62.3;--z:1.1;--t:5.2s;--d:-0.4s"></i><i class="ring" style="--x:0.124;--y:62.5;--z:1.1;--t:6.1s;--d:-2.6s"></i><i class="ring" style="--x:-0.17;--y:70;--z:1.2;--t:8.3s;--d:-5s"></i><i class="ring" style="--x:0.18;--y:79;--z:1.5;--t:9.7s;--d:-1.5s"></i></div>
+  <div id="stage" aria-hidden="true"><img class="lk" alt=""><i class="ring" style="--x:-0.115;--y:62.3;--z:1.1;--t:5.2s;--d:-0.4s"></i><i class="ring" style="--x:0.124;--y:62.5;--z:1.1;--t:6.1s;--d:-2.6s"></i><i class="ring" style="--x:-0.17;--y:70;--z:1.2;--t:8.3s;--d:-5s"></i><i class="ring" style="--x:0.18;--y:79;--z:1.5;--t:9.7s;--d:-1.5s"></i></div>
   <h1>Nafuda</h1>
   <button id="hSet" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M12 8.600a3.400 3.400 0 1 0 0 6.800 3.400 3.400 0 0 0 0-6.800Z"/><path d="m10.300 3-.5 2.500-1.900 1.100-2.400-.8-1.700 3 1.900 1.700v2.200l-1.900 1.700 1.700 3 2.400-.8 1.900 1.100.5 2.500h3.400l.5-2.500 1.900-1.100 2.400.8 1.700-3-1.900-1.700v-2.200l1.900-1.700-1.700-3-2.400.8-1.900-1.100-.5-2.500Z"/></svg></button>
   <div id="hMenu"><nav id="hList" aria-label="Your lists"></nav>
@@ -34,14 +33,13 @@
   <div id="crows" aria-hidden="true"></div>
   <div class="sign"><i></i><h1 id="name"></h1><b id="n">0</b><p id="what"></p></div>
 </header>
-<div id="beam" aria-hidden="true"></div>
 <main>
   <div class="bar"><button id="bSort"></button>
   <div class="top">
     <button id="bFind" aria-label="Search your titles"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></button>
     <button id="bView"></button>
   </div></div>
-  <p id="sum"></p>
+  <button id="sum" aria-label="This list in numbers"></button>
   <div id="findRow" hidden><div class="row"><input id="find" type="search" placeholder="Search your titles" aria-label="Search your titles" autocomplete="off"><button id="findX">Close</button></div><div id="chips"></div></div>
   <section id="wall" aria-live="polite"></section>
 </main>
@@ -54,6 +52,6 @@
 <div id="toast" role="status"></div>
 <div id="fx" aria-hidden="true"></div>
 <div id="veil" aria-hidden="true"></div>
-<script src="app.js?v=23"></script>
+<script src="app.js?v=25"></script>
 </body>
 </html>
