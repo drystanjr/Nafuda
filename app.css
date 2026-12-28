@@ -582,3 +582,6 @@ dialog,[data-world=eclipse] dialog{box-shadow:inset 0 3px var(--acc)}[data-world
 @keyframes roam{from{transform:none}35%{transform:translate3d(calc(var(--a)*var(--hh)),calc(var(--b)*var(--hh)),0)}to{transform:translate3d(calc(var(--c)*var(--hh)),calc(var(--e)*var(--hh)),0)}}
 @keyframes blink{0%,100%{opacity:0}45%,60%{opacity:1}}
 #gTime .seg{grid-template-columns:repeat(5,1fr)}#gTime .seg button{min-height:48px;font-size:14px;padding:0 2px}#gTime .note{margin:8px 0 0}
+
+/* how many were dropped, small, under the finished ones */
+.sign #off{margin:-10px 9px 0;padding:6px 0 15px;font-size:12px;font-weight:500;line-height:1.15}.sign #off::before{content:"";position:absolute;inset:0 0 auto;height:1px;background:currentColor;opacity:.35}.sign #off[hidden]{display:none}

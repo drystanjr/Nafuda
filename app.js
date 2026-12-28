@@ -100,6 +100,16 @@ const TEXT={"Credits":"Авторы",
 "Add one":"Прибавить один",
 "Finished on":"Дата",
 "Note":"Заметка",
+"Episode you stopped at":"На какой серии бросил",
+"Chapter you stopped at":"На какой главе бросил",
+"Hours you stopped at":"Сколько часов сыграно",
+"Minute you stopped at":"На какой минуте бросил",
+"What made you drop it":"Почему бросил",
+"ep {0}":"сер. {0}",
+"ch {0}":"гл. {0}",
+"{0} h":"{0} ч",
+"min {0}":"мин. {0}",
+"Searching…":"Ищу…",
 "Best moment, how it ended, would you go back":"Лучший момент, чем закончилось, вернёшься ли ещё",
 "Edit tag":"Табличка",
 "New tag":"Новая табличка",
@@ -310,7 +320,7 @@ function sky(){
   const pic=document.querySelector(`.scene[data-s=${l.sky}]`);if(!pic.src)pic.src=shot(l.sky);
   if(document.body.dataset.world!==l.sky){document.body.dataset.world=l.sky;document.documentElement.style.background=GROUND[l.sky];document.querySelectorAll('.scene').forEach(e=>e.classList.toggle('on',e.dataset.s===l.sky));document.querySelector('meta[name=theme-color]').content=BAR[l.sky];alive()}
   $('n').textContent=done.length;
-  $('name').textContent=nm(l);$('name').style.setProperty('--n',['44px','44px','44px','44px','44px','43px','36px','31px','27px','25px'][nm(l).length]||'20px');$('what').textContent=say('finished');
+  $('name').textContent=nm(l);$('name').style.setProperty('--n',['44px','44px','44px','44px','44px','43px','36px','31px','27px','25px'][nm(l).length]||'20px');$('what').textContent=say('finished');const off=a.filter(i=>i.status==='drop').length;$('off').hidden=!off;$('off').textContent=off?off+' '+say('Dropped').toLowerCase():'';
   /* each finished title shows in the picture: a bird, a petal, or a lit window */
   const city=l.sky==='eclipse',film=l.sky==='film',spring=l.sky==='moon'||film;done.sort((x,y)=>x.at-y.at);
   $('art').setAttribute('viewBox',SIDE.matches?'0 0 800 1440':'0 0 1800 950');
@@ -331,7 +341,7 @@ function nav(){
   $('bSort').textContent=say(SORT[S.sort]);
   /* what this list adds up to */
   const a=mine(),c=k=>a.filter(i=>i.status===k).length,n=names(),rt=a.filter(i=>i.status==='done'&&i.rate);
-  $('sum').innerHTML=a.length?`<span>${esc([...['now','next','drop'].map(k=>c(k)&&`${c(k)} ${n[k].toLowerCase()}`),rt.length>1&&say('average {0}',(rt.reduce((t,i)=>t+i.rate,0)/rt.length).toFixed(1))].filter(Boolean).join(', ')||c('done')+' '+say('finished'))}</span><svg viewBox="0 0 24 24"><path d="M5 20v-6M12 20V5M19 20v-9"/></svg>`:'';
+  $('sum').innerHTML=a.length?`<span>${esc([...['now','next'].map(k=>c(k)&&`${c(k)} ${n[k].toLowerCase()}`),rt.length>1&&say('average {0}',(rt.reduce((t,i)=>t+i.rate,0)/rt.length).toFixed(1))].filter(Boolean).join(', ')||c('done')+' '+say('finished'))}</span><svg viewBox="0 0 24 24"><path d="M5 20v-6M12 20V5M19 20v-9"/></svg>`:'';
 }
 /* the numbers of one list, from what is already saved */
 function numbers(){
@@ -356,7 +366,7 @@ function chips(){
 const shown=()=>{const q=S.q.trim().toLowerCase();
   const o={now:0,done:1,next:2,drop:3};
   return mine().filter(i=>(S.filter==='all'||i.status===S.filter)&&(!q||i.title.toLowerCase().includes(q)||(i.note||'').toLowerCase().includes(q)))
-   .sort((a,b)=>(b.fav||0)-(a.fav||0)||(S.sort==='az'?a.title.localeCompare(b.title):S.sort==='best'?(b.rate||0)-(a.rate||0)||b.at-a.at:(S.filter==='all'?o[a.status]-o[b.status]:0)||(b.date||'').localeCompare(a.date||'')||b.at-a.at))};
+   .sort((a,b)=>(b.fav||0)-(a.fav||0)||(S.sort==='az'?a.title.localeCompare(b.title):S.sort==='best'?(b.rate||0)-(a.rate||0)||(a.status==='drop')-(b.status==='drop')||b.at-a.at:(S.filter==='all'?o[a.status]-o[b.status]:0)||(b.date||'').localeCompare(a.date||'')||b.at-a.at))};
 const eye=self.IntersectionObserver&&new IntersectionObserver(a=>{for(const e of a)e.target.classList.toggle('live',e.isIntersecting)});
 let hang='';
 /* motion: each world opens in its own way */
@@ -461,17 +471,18 @@ const PIN='<svg class="pin" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 
 function tag(i,ranked){
   const r=rnd(i.id),n=i.title.length,fs=n<=11?23:n<=16?19:n<=34?(i.rate===10&&n>20?14:16):n<=54?14:13;
   const t=`<span><i>${esc(i.title)}</i></span>`;
-  const seal=i.rate&&!(ranked&&i.rate<10)?`<em>${i.rate}</em>`:'';
+  const seal=i.rate&&(i.status==='drop'||!(ranked&&i.rate<10))?`<em>${i.rate}</em>`:'';
   let f;
   if(i.status==='now'){const p=i.total?Math.min(1,(i.cur||0)/i.total):i.cur?.35:.12,e=i.cur?`<em class="p">${i.total&&String(i.cur).length+String(i.total).length<6?i.cur+'/'+i.total:i.cur}</em>`:'';
     f=`<span class="face">${t}${e}</span><span class="face inked" style="clip-path:inset(${(100-p*100).toFixed(1)}% 0 0)">${t}${e}</span>`}
   else if(i.status==='drop')f=`<span class="face a">${t}${seal}</span><span class="face b">${t}${seal}</span>`;
   else f=i.rate===10?`<span class="face">${t}</span>${seal}`:`<span class="face">${t}${seal}</span>`;
-  return `<button class="tag ${i.status} ${i.rate&&i.status!=='now'&&i.status!=='next'?'r r'+i.rate:''} ${hang===i.id?'hang':''}${i.fav&&!ranked?' fv':''}" data-i="${esc(i.id)}" style="--fs:${fs}px;--r:${(r()*1.6-.8).toFixed(2)}deg" aria-label="${esc(i.title)}, ${names()[i.status].toLowerCase()}${i.rate?', '+say('{0} out of 10',i.rate):''}${i.fav?', '+say('favorite'):''}">${f}${i.fav?PIN:''}</button>`;
+  return `<button class="tag ${i.status} ${i.rate&&i.status!=='now'&&i.status!=='next'?'r r'+i.rate:''} ${hang===i.id?'hang':''}${i.fav&&!ranked?' fv':''}" data-i="${esc(i.id)}" style="--fs:${fs}px;--r:${(r()*1.6-.8).toFixed(2)}deg" aria-label="${esc(i.title)}, ${names()[i.status].toLowerCase()}${i.status==='drop'&&i.cur?', '+spot(i):''}${i.rate?', '+say('{0} out of 10',i.rate):''}${i.fav?', '+say('favorite'):''}">${f}${i.fav?PIN:''}</button>`;
 }
 /* what you are in the middle of: a long plank, inked as far as you got */
 const step=()=>L().kind==='film'?15:1;
 const where=(i,u)=>{const n=i.cur+(i.total?` ${say('of')} ${i.total}`:'');return u==='Hours'?n+' '+many(i.total||i.cur,u):say(u)+' '+n};
+const spot=i=>i.cur?say({Episode:'ep {0}',Chapter:'ch {0}',Hours:'{0} h',Minute:'min {0}'}[K().unit]||'{0}',i.cur):'';
 const plank=i=>{const p=i.total?Math.min(1,(i.cur||0)/i.total):i.cur?.35:0,u=K().unit,t=`<b>${esc(i.title)}</b><small>${i.cur?where(i,u):say('Just started')}</small>`;
   return `<div class="plank ${hang===i.id?'hang':''}"><button class="long" data-i="${esc(i.id)}" aria-label="${esc(i.title)}, ${K().now.toLowerCase()}"><span>${t}</span><span class="ink" style="clip-path:inset(0 ${(100-p*100).toFixed(1)}% 0 0)" aria-hidden="true">${t}</span>${i.fav?PIN:''}</button>${RO?'':`<button class="one" data-p="${esc(i.id)}" aria-label="${esc(i.title)}, +${step()} ${many(step(),u)}">+${step()}</button>`}</div>`};
 const undo={id:'',from:0,t:0};
@@ -483,12 +494,12 @@ async function more(id){const i=S.items.find(x=>x.id===id);if(!i)return;if(i.tot
   else{const back=undo.from,u=K().unit;toast(u==='Hours'?`${i.cur} ${many(i.cur,u)}`:`${say(u)} ${i.cur}`,say('Undo'),async()=>{undo.id='';const x=S.items.find(j=>j.id===id);if(!x)return;x.cur=back;await saveItem(x);if(!HOME)draw()})}
   await saveItem(i)}
 function ranks(a){
-  const pins=a.filter(i=>i.fav&&i.status!=='now'),by=f=>a.filter(i=>!pins.includes(i)&&f(i)),g=[[say('Favorites'),pins]];for(let n=10;n;n--)g.push([n,by(i=>i.status==='done'&&i.rate===n)]);
-  g.push([say('No rank'),by(i=>i.status==='done'&&!i.rate)],[say(K().next),by(i=>i.status==='next')],[say('Dropped'),by(i=>i.status==='drop')]);
+  const pins=a.filter(i=>i.fav&&i.status!=='now'),by=f=>a.filter(i=>!pins.includes(i)&&f(i)),g=[[say('Favorites'),pins]];for(let n=10;n;n--)g.push([n,by(i=>(i.status==='done'||i.status==='drop')&&i.rate===n)]);
+  g.push([say('No rank'),by(i=>i.status==='done'&&!i.rate)],[say(K().next),by(i=>i.status==='next')],[say('Dropped'),by(i=>i.status==='drop'&&!i.rate)]);
   const now=by(i=>i.status==='now'),rest=g.filter(([,x])=>x.length);
   return (now.length?`<div class="planks">${now.map(plank).join('')}</div>`:'')+(rest.length?`<div class="tags ranked">${rest.map(([n,x])=>`<span class="pair">${n===10?'':`<span class="rank ${+n?'r'+n:'txt'}"><b>${n}</b></span>`}${tag(x[0],x!==pins)}</span>${x.slice(1).map(i=>tag(i,x!==pins)).join('')}`).join('')}</div>`:'')}
 const src=i=>typeof i.cover==='string'&&/^(https:|data:image\/)/.test(i.cover)?i.cover:'';
-const cov=i=>`<button class="cov ${i.status} ${i.rate?'r'+i.rate:''}" data-i="${esc(i.id)}"><span class="pic"><u>${esc(i.title)}</u>${src(i)?`<img src="${esc(src(i))}" alt="" loading="lazy" style="position:relative" data-c="1">`:''}${i.rate?`<em>${i.rate}</em>`:''}</span>${i.fav?PIN:''}<span>${esc(i.title)}</span></button>`;
+const cov=i=>`<button class="cov ${i.status} ${i.rate?'r'+i.rate:''}" data-i="${esc(i.id)}"><span class="pic"><u>${esc(i.title)}</u>${src(i)?`<img src="${esc(pic(i))}" alt="" loading="lazy" style="position:relative" data-c="1">`:''}${i.rate?`<em>${i.rate}</em>`:''}</span>${i.fav?PIN:''}<span>${esc(i.title)}</span></button>`;
 function wall(){
   const a=shown(),l=L();
   if(!mine().length&&!RO)$('wall').innerHTML=`<div class="pegs"></div><div class="empty"><h2>${say('The wall is empty')}</h2><p>${say('Every title you finish hangs here on its own tag, and '+{sun:'one more bird joins the sky.',moon:'one more petal joins the wind.',eclipse:'one more window lights up.',film:'one more star comes out.'}[l.sky])}</p><button class="btn" data-new>${say('Hang the first one')}</button></div>`;
@@ -508,10 +519,10 @@ function show(d){d.showModal();d.scrollTop=0;document.body.classList.add('lock')
 for(const d of document.querySelectorAll('dialog')){d.addEventListener('close',()=>{document.body.classList.remove('lock');if(d.contains(TOAST))document.body.append(TOAST)});d.addEventListener('click',e=>{if(e.target===d||e.target.closest('.x'))d.close()})}
 
 /* finding a title online. Only the words you type are sent. */
-async function steam(q,signal){
+async function steam(q,signal,seen){
   const api='https://www.wikidata.org/w/api.php?origin=*&format=json&';
   const r=await(await fetch(api+'action=query&list=search&srnamespace=0&srlimit=8&srsearch='+encodeURIComponent(q+' haswbstatement:P1733'),{signal})).json();
-  const ids=(r.query?.search||[]).map(x=>x.title);if(!ids.length)return[];
+  const ids=(r.query?.search||[]).map(x=>x.title);seen?.(ids.length);if(!ids.length)return[];
   const e=(await(await fetch(api+'action=wbgetentities&props=labels|claims&languages=en|mul&ids='+ids.join('|'),{signal})).json()).entities;
   return ids.map(id=>{const c=e[id]?.claims||{},app=c.P1733?.[0]?.mainsnak?.datavalue?.value;
     return{title:e[id]?.labels?.en?.value||e[id]?.labels?.mul?.value,year:(c.P577?.map(x=>x.mainsnak?.datavalue?.value?.time?.slice(1,5)).filter(Boolean).sort()[0])||'',cover:/^\d+$/.test(app)?`https://cdn.cloudflare.steamstatic.com/steam/apps/${app}/library_600x900.jpg`:''}}).filter(x=>x.title);
@@ -528,35 +539,49 @@ async function english(kind,q,signal){
   const j=await(await fetch('https://www.wikidata.org/w/api.php?origin=*&format=json&action=wbsearchentities&language=ru&uselang=en&type=item&limit=25&search='+encodeURIComponent(q),{signal})).json();
   return[...new Set((j.search||[]).filter(x=>ok.test(x.description||'')&&!/franchise|soundtrack|character/i.test(x.description)).map(x=>x.label).filter(x=>x&&!/[а-яё]/i.test(x)))].slice(0,4);
 }
-async function lookup(kind,q,signal){
-  if(!/[а-яё]/i.test(q))return find(kind,q,signal);
+async function lookup(kind,q,signal,early){
+  if(!/[а-яё]/i.test(q))return find(kind,q,signal,early);
   const se=kind==='ANIME'&&(/^(.+?)[\s:,-]*(?:сезон|season)\s*(\d{1,2})$/i.exec(q)||/^(.+?)[\s:,-]*(\d{1,2})\s*(?:-?[а-я]{1,2})?\s*(?:сезон|season)$/i.exec(q));
-  const en=(await english(kind,se?se[1].trim():q,signal).catch(calmly)).map(n=>se?n+' season '+se[2]:n),out=[],put=a=>{for(const x of a)if(!out.some(y=>norm(y.title)===norm(x.title)&&y.year===x.year))out.push(x)};
-  if(kind==='steam')put(await steam(q,signal).catch(calmly));
-  if(kind==='MANGA')put(await find(kind,q,signal).catch(calmly));
+  const out=[],put=a=>{for(const x of a)if(!out.some(y=>norm(y.title)===norm(x.title)&&y.year===x.year))out.push(x)},names=english(kind,se?se[1].trim():q,signal).catch(calmly);names.catch(()=>{});
+  if(kind==='steam'||kind==='MANGA'){put(await(kind==='steam'?steam:find)(...(kind==='steam'?[q,signal]:[kind,q,signal])).catch(calmly));if(kind==='MANGA'&&out.length)return out.slice(0,8);if(out.length)early?.([...out])}
+  const en=(await names).map(n=>se?n+' season '+se[2]:n);
   if(kind==='film')for(const a of await Promise.all(en.map(n=>find(kind,n,signal).catch(calmly).then(a=>a.filter(x=>norm(x.title).startsWith(norm(n))).slice(0,2)))))put(a);
-  else if(out.length<(kind==='MANGA'?1:3))for(const n of en){put(await find(kind,n,signal));if(out.length>2)break}
+  else if(out.length<(kind==='MANGA'?1:3)){ /* the two likeliest names are asked at the same time */
+    const two=en.slice(0,2).map((n,k)=>find(kind,n,signal,k||kind!=='ANIME'?null:early));two.forEach(p=>p.catch(()=>{}));
+    for(const[k,n]of en.entries()){put(await(two[k]||find(kind,n,signal)));if(out.length>2)break}}
   if(!out.length&&kind==='ANIME')put(await find(kind,q,signal));return out.slice(0,8);
 }
-async function find(kind,q,signal){
+/* what was already looked up is not asked twice */
+const FOUND=new Map,key=(kind,q)=>kind+'|'+q.toLowerCase();
+async function ask(kind,q,signal,early){
+  const h=FOUND.get(key(kind,q))||await lookup(kind,q,signal,early);
+  if(h.length&&!h[0].from){FOUND.set(key(kind,q),h);if(FOUND.size>40)FOUND.delete(FOUND.keys().next().value)}return h;
+}
+/* the line to a site is opened while the form opens, so the first search does not wait for it */
+const HOSTS={ANIME:['api.tvmaze.com','en.wikipedia.org','static.tvmaze.com'],MANGA:['api.mangabaka.org','cdn.mangabaka.dev'],film:['en.wikipedia.org','upload.wikimedia.org'],steam:['www.wikidata.org','en.wikipedia.org','cdn.cloudflare.steamstatic.com']};
+function near(kind){document.querySelectorAll('link[rel=preconnect]').forEach(e=>e.remove());
+  for(const h of HOSTS[kind]||[]){const e=document.createElement('link');e.rel='preconnect';if(/^(api|en|www)\./.test(h))e.crossOrigin='anonymous';e.href='https://'+h;document.head.append(e)}}
+async function find(kind,q,signal,early){
   if(kind==='steam'){
-    const a=await steam(q,signal).catch(e=>{if(e.name==='AbortError')throw e;return[]});if(a.length>3)return a;
-    /* console and phone games are not on Steam */
-    const b=await wiki(q,'video game',/\bvideo game\b/i,/series|franchise|soundtrack|list of|company|developer|character|genre|console|film|director|programmer|designer|composer|publisher|producer|writer|journalist|studio|streamer/i,signal).catch(e=>{if(e.name==='AbortError'||!a.length)throw e;return[]});
+    /* console and phone games are not on Steam. Few hits there: ask Wikipedia right away */
+    let w;const more=()=>w??=wiki(q,'video game',/\bvideo game\b/i,/series|franchise|soundtrack|list of|company|developer|character|genre|console|film|director|programmer|designer|composer|publisher|producer|writer|journalist|studio|streamer/i,signal);
+    const a=await steam(q,signal,n=>{if(n<4)more().catch(()=>{})}).catch(e=>{if(e.name==='AbortError')throw e;return[]});if(a.length>3)return a;if(a.length)early?.(a);
+    const b=await more().catch(e=>{if(e.name==='AbortError'||!a.length)throw e;return[]});
     const has=new Set(a.map(x=>x.title.toLowerCase()));return[...a,...b.filter(x=>!has.has(x.title.toLowerCase()))].slice(0,8);
   }
 
   if(kind==='film')return wiki(q,'film',/\b(film|movie|anime)\b/i,/series of|franchise|soundtrack|score|list of|festival|company|director|actor|actress|character|genre/i,signal);
-  return kind==='ANIME'?anime(q,signal):manga(q,signal);
+  return kind==='ANIME'?anime(q,signal,early):manga(q,signal);
 }
 const get=async(u,signal)=>{const r=await fetch(u,{signal});if(!r.ok)throw Error(r.status);return r.json()};
 /* anime: TVmaze keeps one show with all its seasons, so the seasons are offered one by one too */
-async function anime(q,signal){
+async function anime(q,signal,early){
   const tv='https://api.tvmaze.com/',m=/^(.+?)[\s:,-]+(?:season|сезон|s)\s*(\d{1,2})$/i.exec(q)||/^(.+?)[\s:,-]*(\d{1,2})(?:st|nd|rd|th)?\s*(?:season|сезон)$/i.exec(q),base=m?m[1].trim():q,no=m?+m[2]:0;
   const row=x=>({id:x.id,title:x.name,year:(x.premiered||'').slice(0,4),total:0,cover:x.image?.original||x.image?.medium||'',thumb:x.image?.medium,type:''});
   const shows=async()=>{const a=(await get(tv+'search/shows?q='+encodeURIComponent(base),signal)).map(x=>x.show).filter(x=>x.genres?.includes('Anime')||x.type==='Animation'&&/^(Japanese|Chinese|Korean)$/.test(x.language||''));
-    const out=[];for(const[k,x]of a.slice(0,5).entries()){const main=row(x);let se=[];
-      if(k===0||no)se=await get(tv+`shows/${x.id}/seasons`,signal).catch(calmly);
+    if(!no&&a[0]&&norm(a[0].name).startsWith(norm(base)))early?.([row(a[0])]); /* the best one at once, its seasons follow below it */
+    const all=await Promise.all(a.slice(0,5).map((x,k)=>k===0||no?get(tv+`shows/${x.id}/seasons`,signal).catch(calmly):[]));
+    const out=[];for(const[k,x]of a.slice(0,5).entries()){const main=row(x);let se=all[k];
       se=se.filter(z=>z.premiereDate);const each=z=>({title:x.name+' Season '+z.number,year:z.premiereDate.slice(0,4),total:z.episodeOrder||0,cover:z.image?.original||main.cover,thumb:z.image?.medium||main.thumb,type:''});
       if(no){const z=se.find(z=>z.number===no);if(z)out.push(no===1&&se.length===1?{...each(z),title:x.name}:each(z));continue}
       if(x.status==='Ended'&&se.length&&se.every(z=>z.episodeOrder))main.total=se.reduce((t,z)=>t+z.episodeOrder,0);
@@ -572,14 +597,17 @@ async function manga(q,signal){
   catch(e){if(e.name==='AbortError')throw e;return(await wiki(q,'manhwa manga',/\b(manhwa|webtoon|manga|manhua|web comic|webcomic)\b/i,/character|list of|soundtrack|artist|author|magazine|publisher|film|television|anime/i,signal,1)).map(x=>({...x,type:/manhwa|korean|webtoon/i.test(x.about)?'Manhwa':'Manga',from:'Wikipedia'}))}
   const name=x=>{const t=x.titles||[],f=(l,o)=>t.find(y=>y.language===l&&(!o||y.traits?.includes('official')))?.title;return f('en',1)||f('en')||f('ko-Latn')||f('ja-Latn')||t[0]?.title};
   a=(a||[]).filter(x=>/^(manhwa|manga|manhua)$/.test(x.type)&&name(x));const hit=a.filter(x=>x.titles.some(t=>norm(t.title).includes(norm(q))));if(hit.length)a=hit;
-  return[...a.filter(x=>x.type==='manhwa'),...a.filter(x=>x.type!=='manhwa')].slice(0,6).map(x=>({title:name(x).slice(0,120),year:(x.published?.start_date||'').slice(0,4),total:x.status==='completed'&&x.total_chapters||0,cover:x.cover?.x350||x.cover?.x250||'',type:x.type[0].toUpperCase()+x.type.slice(1)}));
+  return[...a.filter(x=>x.type==='manhwa'),...a.filter(x=>x.type!=='manhwa')].slice(0,6).map(x=>({title:name(x).slice(0,120),year:(x.published?.start_date||'').slice(0,4),total:x.status==='completed'&&x.total_chapters||0,cover:x.cover?.x350||x.cover?.x250||'',thumb:x.cover?.x150,type:x.type[0].toUpperCase()+x.type.slice(1)}));
 }
 /* the same title twice: the letters decide, or the same picture from the search */
 const norm=s=>String(s).toLowerCase().normalize('NFKC').replace(/[^\p{L}\p{N}]+/gu,'');
 const twin=(title,cover,id)=>{const q=norm(title);return S.items.find(i=>i.list===S.list&&i.id!==id&&(q&&norm(i.title)===q||/^https:/.test(cover||'')&&(i.url===cover||i.cover===cover)&&!/season \d|part \d/i.test(title+i.title)))};
 const shrink=blob=>new Promise((ok,no)=>{const u=URL.createObjectURL(blob),im=new Image();im.onload=()=>{const w=300,h=450,k=Math.max(w/im.width,h/im.height),c=document.createElement('canvas');c.width=w;c.height=h;
   c.getContext('2d').drawImage(im,(w-im.width*k)/2,(h-im.height*k)/2,im.width*k,im.height*k);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.78))};im.onerror=no;im.src=u});
-async function keepCover(id){ /* keep a copy so it shows with no internet */
+/* the small version of a cover that was just picked, until the good one is saved */
+const SMALL=new Map,pic=i=>SMALL.get(i.cover)||src(i);
+async function keepCover(id){ /* keep a copy so it shows with no internet. Never while a search may be going on */
+  while($('sheet').open)await nap(500);
   const i=S.items.find(x=>x.id===id);if(!i||!/^https:/.test(i.cover||''))return;
   try{const u=i.cover,r=await fetch(u);if(!r.ok)return;const d=await shrink(await r.blob());const j=S.items.find(x=>x.id===id);if(j&&j.cover===u){j.url=u;j.cover=d;await putItem(j)}return true}catch{return false}
 }
@@ -602,20 +630,20 @@ function edit(id){
    <div id="dup" role="status" hidden></div>
    <div id="hits"></div>
    <div class="seg" id="seg">${Object.entries(n).map(([s,t])=>`<button type="button" data-s="${s}"><i class="mini ${s}"></i>${t}</button>`).join('')}</div>
-   <div id="pProg"><label for="fC">${say(k.unit+' you are on')}</label><div class="prog"><input id="fC" type="number" inputmode="numeric" min="0" placeholder="0"><span>${say('of')}</span><input id="fN" type="number" inputmode="numeric" min="0" placeholder="?" aria-label="${say('Total')}"><button type="button" id="plus" aria-label="${say('Add one')}">+1</button></div></div>
+   <div id="pProg"><label for="fC" id="lC"></label><div class="prog"><input id="fC" type="number" inputmode="numeric" min="0" placeholder="0"><span>${say('of')}</span><input id="fN" type="number" inputmode="numeric" min="0" placeholder="?" aria-label="${say('Total')}"><button type="button" id="plus" aria-label="${say('Add one')}">+1</button></div></div>
    <div id="pRate"><div class="lab">${say('Your rating')}</div><div class="rate" id="rate">${Array.from({length:10},(_,i)=>`<button type="button" data-r="${i+1}" aria-label="${say('{0} out of 10',i+1)}">${i+1}</button>`).join('')}</div></div>
    <div class="ticks"><button type="button" id="fv" aria-pressed="${!!d.fav}">${PIN}${say('Favorite')}</button></div>
    <div id="pDate"><label for="fD">${say('Finished on')}</label><input id="fD" type="date"></div>
-   <div><label for="fO">${say('Note')}</label><textarea id="fO" maxlength="1000" placeholder="${say('Best moment, how it ended, would you go back')}"></textarea></div>
+   <div><label for="fO">${say('Note')}</label><textarea id="fO" maxlength="1000"></textarea></div>
    <div class="go"><button class="btn">${old?say('Save'):say('Hang it')}</button>${old?'<button type="button" class="btn q" id="del">'+say('Delete')+'</button>':''}</div></form>`;
   $('fT').value=d.title;$('fC').value=d.cur||'';$('fN').value=d.total||'';$('fD').value=d.date||'';$('fO').value=d.note||'';
   let paint=()=>{
     for(const b of $('seg').children)b.setAttribute('aria-pressed',b.dataset.s===d.status);
     [...$('rate').children].forEach((b,i)=>b.className=(i<d.rate?'on r':'off r')+(i+1));
-    $('pProg').hidden=d.status!=='now';$('pDate').hidden=d.status!=='done';$('pRate').hidden=d.status==='next'||d.status==='now';
+    const off=d.status==='drop';$('pProg').hidden=d.status!=='now'&&!off;$('lC').textContent=say(k.unit+(off?' you stopped at':' you are on'));$('fO').placeholder=say(off?'What made you drop it':'Best moment, how it ended, would you go back');$('pDate').hidden=d.status!=='done';$('pRate').hidden=d.status==='next'||d.status==='now';
     $('year').textContent=[d.type&&say(d.type),d.year].filter(Boolean).join(', ');
-    const p=$('pick'),s=src(d);p.className=s?'has':'';p.setAttribute('aria-label',s?say('Change the cover'):say('Add a cover from your photos'));
-    if(s){p.innerHTML='<img alt="">';p.firstChild.onerror=()=>{d.cover=d.url='';paint()};p.firstChild.src=s}else p.textContent=say('Add a cover');
+    const p=$('pick'),s=pic(d);p.className=s?'has':'';p.setAttribute('aria-label',s?say('Change the cover'):say('Add a cover from your photos'));
+    if(s){p.innerHTML='<img alt="">';p.firstChild.onerror=()=>{if(!SMALL.delete(d.cover))d.cover=d.url='';paint()};p.firstChild.src=s}else p.textContent=say('Add a cover');
   };
   const show1=()=>{const h=hang;hang='';$('prev').innerHTML=tag({...d,title:$('fT').value.trim()||say('Your title'),cur:+$('fC').value||0,total:+$('fN').value||0},0);hang=h;const b=$('prev').firstChild,x=document.createElement('div');x.className=b.className+' live';x.style.cssText=b.style.cssText;x.innerHTML=b.innerHTML;b.replaceWith(x);return x};
   const paint0=paint;paint=()=>{paint0();show1()};
@@ -628,19 +656,25 @@ function edit(id){
   let sure='';const hangIt=$('sheet').querySelector('.go .btn'),word0=hangIt.textContent;
   const check=()=>{const v=$('fT').value.trim(),x=old&&norm(v)===norm(old.title)?null:twin(v,old?'':d.url,d.id),b=$('dup');if(sure!==norm(v)){sure='';hangIt.textContent=word0}
     b.hidden=!x;if(!x)return null;const u=K().unit;
-    b.innerHTML=`<span><b>${say('You already have this one')}</b><small>${esc([x.title!==v&&x.title,(x.title!==v?n[x.status].toLowerCase():n[x.status])+(x.status==='now'&&x.cur?', '+where(x,u).toLowerCase():''),x.rate&&x.status!=='next'&&say('{0} out of 10',x.rate)].filter(Boolean).join(', '))}</small></span><button type="button">${say('Open it')}</button>`;
+    b.innerHTML=`<span><b>${say('You already have this one')}</b><small>${esc([x.title!==v&&x.title,(x.title!==v?n[x.status].toLowerCase():n[x.status])+((x.status==='now'||x.status==='drop')&&x.cur?', '+where(x,u).toLowerCase():''),x.rate&&x.status!=='next'&&say('{0} out of 10',x.rate)].filter(Boolean).join(', '))}</small></span><button type="button">${say('Open it')}</button>`;
     b.lastChild.onclick=()=>{$('sheet').close();setTimeout(edit,80,x.id)};return x};
   $('plus').onclick=()=>$('fC').value=(+$('fC').value||0)+1;
   $('pick').onclick=()=>$('file').click();
   $('file').onchange=async e=>{const f=e.target.files[0];if(f)try{d.cover=await shrink(f);d.url='';paint()}catch{toast(say('That picture could not be opened'))}};
-  let t,ac;
+  let t,ac,got;if(!old)near(L().src||(L().kind==='film'?'film':''));
   $('fT').oninput=()=>{check();clearTimeout(t);ac?.abort();const q=$('fT').value.trim(),kind=L().src||(L().kind==='film'?'film':'');if(!kind||q.length<2){$('hits').innerHTML='';return}
+    const rows=(h,busy)=>{
+      $('hits').innerHTML=h.map((x,i)=>`<button type="button" data-h="${i}">${/^https:/.test(x.cover)?`<img src="${esc(x.thumb||x.cover)}" alt="" data-c="2">`:'<s></s>'}<span><b>${esc(x.title)}</b><small>${twin(x.title,x.cover,d.id)?`<em>${say('Already on your wall')}</em>`:esc([x.type&&say(x.type),x.year].filter(Boolean).join(', '))}</small></span></button>`).join('')||'<p>'+say(busy?'Searching…':'Not found online. Your own spelling is fine.')+'</p>';
+      if(h.length&&(busy||FROM[kind]))$('hits').insertAdjacentHTML('beforeend',`<small class="from">${busy?say('Searching…'):say('From {0}',h[0].from||FROM[kind])}</small>`);
+      $('hits').onclick=e=>{const b=e.target.closest('[data-h]');if(!b)return;const x=got=h[b.dataset.h];$('fT').value=x.title;if(x.cover){d.cover=d.url=x.cover;if(x.thumb&&x.thumb!==x.cover)SMALL.set(x.cover,x.thumb)}d.year=x.year;d.type=x.type||'';if(x.total)$('fN').value=x.total;$('hits').innerHTML='';$('fT').blur();paint();check()}};
+    got=null;
     t=setTimeout(async()=>{ac=new AbortController();const mineAc=ac;
-      try{const h=await lookup(kind,q,ac.signal);if(mineAc!==ac)return;
-        $('hits').innerHTML=h.map((x,i)=>`<button type="button" data-h="${i}">${/^https:/.test(x.cover)?`<img src="${esc(x.thumb||x.cover)}" alt="" data-c="2">`:'<s></s>'}<span><b>${esc(x.title)}</b><small>${twin(x.title,x.cover,d.id)?`<em>${say('Already on your wall')}</em>`:esc([x.type&&say(x.type),x.year].filter(Boolean).join(', '))}</small></span></button>`).join('')||'<p>'+say('Not found online. Your own spelling is fine.')+'</p>';if(h.length&&FROM[kind])$('hits').insertAdjacentHTML('beforeend',`<small class="from">${say('From {0}',h[0].from||FROM[kind])}</small>`);
-        $('hits').onclick=e=>{const b=e.target.closest('[data-h]');if(!b)return;const x=h[b.dataset.h];$('fT').value=x.title;if(x.cover){d.cover=d.url=x.cover}d.year=x.year;d.type=x.type||'';if(x.total)$('fN').value=x.total;$('hits').innerHTML='';$('fT').blur();paint();check()}
-      }catch(e){if(e.name!=='AbortError'&&mineAc===ac)$('hits').innerHTML='<p>'+say('Search is offline. You can still type the name yourself.')+'</p>'}
-    },380)};
+      try{if(!$('hits').firstChild)rows([],1);
+        const h=await ask(kind,q,ac.signal,h=>{if(mineAc===ac&&!ac.signal.aborted&&!got)rows(h,1)});if(mineAc!==ac)return;
+        if(!got)return rows(h); /* one was picked before the rest came: only its length may still be missing */
+        const x=h.find(x=>x.title===got.title);if(x?.total&&!+$('fN').value){$('fN').value=x.total;show1()}
+      }catch(e){if(e.name!=='AbortError'&&mineAc===ac&&!got)$('hits').innerHTML='<p>'+say('Search is offline. You can still type the name yourself.')+'</p>'}
+    },FOUND.has(key(kind,q))?0:300)};
   $('sheet').firstChild.onsubmit=async e=>{e.preventDefault();clearTimeout(t);ac?.abort();
     const title=$('fT').value.trim();if(!title){$('fT').focus();return toast(say('Give it a name first'))}
     if(check()&&sure!==norm(title)){sure=norm(title);hangIt.textContent=say('Add it anyway');const b=$('dup');b.scrollIntoView({block:'center'});if(!calm())b.animate([{transform:'none'},{transform:'translateX(-9px)'},{transform:'translateX(8px)'},{transform:'translateX(-4px)'},{transform:'none'}],{duration:340});return}
@@ -745,7 +779,7 @@ function menu(){ /* everything that belongs to no single list */
 /* reading a tag on a shared wall */
 function look(id){const i=S.items.find(x=>x.id===id);if(!i)return;
   const when=i.date?new Date(i.date+'T12:00').toLocaleDateString(dates(),{day:'numeric',month:'long',year:'numeric'}):'';
-  $('sheet').innerHTML=`<div class="in"><div class="hd"><h2>${esc(i.title)}</h2><button class="x" aria-label="${say('Close')}">${X}</button></div><div class="duo">${src(i)?`<span id="pick" class="has"><img src="${esc(src(i))}" alt="" data-c="1"></span>`:''}<div><p style="margin:0;font-weight:700">${names()[i.status]}${i.rate?', '+say('{0} out of 10',i.rate):''}</p><p class="note">${esc([i.status==='now'&&i.cur?where(i,K().unit):'',when].filter(Boolean).join(', '))}</p></div></div>${i.note?`<p style="margin:0;white-space:pre-wrap">${esc(i.note)}</p>`:''}</div>`;show($('sheet'))}
+  $('sheet').innerHTML=`<div class="in"><div class="hd"><h2>${esc(i.title)}</h2><button class="x" aria-label="${say('Close')}">${X}</button></div><div class="duo">${src(i)?`<span id="pick" class="has"><img src="${esc(src(i))}" alt="" data-c="1"></span>`:''}<div><p style="margin:0;font-weight:700">${names()[i.status]}${i.rate?', '+say('{0} out of 10',i.rate):''}</p><p class="note">${esc([(i.status==='now'||i.status==='drop')&&i.cur?where(i,K().unit):'',when].filter(Boolean).join(', '))}</p></div></div>${i.note?`<p style="margin:0;white-space:pre-wrap">${esc(i.note)}</p>`:''}</div>`;show($('sheet'))}
 
 /* sync: one private file in your own GitHub gists. The key stays on this device. */
 const Y={key:'',id:'',share:'',opt:null,last:'',msg:''};
