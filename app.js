@@ -7,7 +7,17 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 /* small choices of this one device: language, sounds, the picture in the menu */
 const pref=(k,v)=>{try{if(v===undefined)return localStorage.getItem('nafuda-'+k)??pref[k]??'';pref[k]=v;localStorage.setItem('nafuda-'+k,v)}catch{return pref[k]??''}};
 let RU=pref('lang')==='ru';
-const TEXT={"Watching":"Смотрю",
+const TEXT={"Credits":"Авторы",
+"From {0}":"Источник: {0}",
+"Nafuda finds titles and covers with the help of these open projects. It is not made or approved by them.":"Nafuda находит названия и обложки с помощью этих открытых проектов. Они не создавали и не одобряли приложение.",
+"Manhwa and manga, collected from AniList, MyAnimeList, Kitsu, MangaUpdates and others":"Манхва и манга, собранные из AniList, MyAnimeList, Kitsu, MangaUpdates и других",
+"Movies and games":"Фильмы и игры",
+"Games and Russian names":"Игры и русские названия",
+"Game covers":"Обложки игр",
+"Covers belong to their owners.":"Обложки принадлежат их владельцам.",
+"Fonts: Zen Antique, Zen Kaku Gothic New, Hahmlet, Chakra Petch, Bebas Neue, Playfair Display, Tektur and Oswald, under the SIL Open Font License.":"Шрифты: Zen Antique, Zen Kaku Gothic New, Hahmlet, Chakra Petch, Bebas Neue, Playfair Display, Tektur и Oswald, лицензия SIL Open Font License.",
+"Designed by {0}, built with Claude.":"Дизайн: {0}. Сделано вместе с Claude.",
+"Watching":"Смотрю",
 "Reading":"Читаю",
 "Playing":"Играю",
 "To watch":"В планах",
@@ -499,10 +509,10 @@ async function steam(q,signal){
   return ids.map(id=>{const c=e[id]?.claims||{},app=c.P1733?.[0]?.mainsnak?.datavalue?.value;
     return{title:e[id]?.labels?.en?.value||e[id]?.labels?.mul?.value,year:(c.P577?.map(x=>x.mainsnak?.datavalue?.value?.time?.slice(1,5)).filter(Boolean).sort()[0])||'',cover:/^\d+$/.test(app)?`https://cdn.cloudflare.steamstatic.com/steam/apps/${app}/library_600x900.jpg`:''}}).filter(x=>x.title);
 }
-async function wiki(q,word,ok,no,signal){
+async function wiki(q,word,ok,no,signal,more){
   const j=await(await fetch('https://en.wikipedia.org/w/api.php?origin=*&format=json&action=query&generator=search&gsrlimit=12&prop=pageimages|description&piprop=thumbnail&pithumbsize=400&pilimit=20&pilicense=any&gsrsearch='+encodeURIComponent(q+' '+word),{signal})).json();
   return Object.values(j.query?.pages||{}).sort((a,b)=>a.index-b.index).filter(x=>ok.test(x.description||'')&&!no.test(x.description))
-    .slice(0,6).map(x=>({title:x.title.replace(/ \([^)]*(film|movie|game)[^)]*\)$/i,''),year:/\b(19|20)\d\d\b/.exec(x.description+' '+x.title)?.[0]||'',cover:(x.thumbnail?.source||'').split('?')[0]}));
+    .slice(0,6).map(x=>({title:x.title.replace(/ \([^)]*(film|movie|game)[^)]*\)$/i,''),year:/\b(19|20)\d\d\b/.exec(x.description+' '+x.title)?.[0]||'',cover:(x.thumbnail?.source||'').split('?')[0],...(more?{about:x.description}:{})}));
 }
 const calmly=e=>{if(e.name==='AbortError')throw e;return[]};
 /* a name typed in Russian: first find what it is called in English, then search as usual */
@@ -513,11 +523,13 @@ async function english(kind,q,signal){
 }
 async function lookup(kind,q,signal){
   if(!/[а-яё]/i.test(q))return find(kind,q,signal);
-  const en=await english(kind,q,signal).catch(calmly),out=[],put=a=>{for(const x of a)if(!out.some(y=>norm(y.title)===norm(x.title)&&y.year===x.year))out.push(x)};
+  const se=kind==='ANIME'&&(/^(.+?)[\s:,-]*(?:сезон|season)\s*(\d{1,2})$/i.exec(q)||/^(.+?)[\s:,-]*(\d{1,2})\s*(?:-?[а-я]{1,2})?\s*(?:сезон|season)$/i.exec(q));
+  const en=(await english(kind,se?se[1].trim():q,signal).catch(calmly)).map(n=>se?n+' season '+se[2]:n),out=[],put=a=>{for(const x of a)if(!out.some(y=>norm(y.title)===norm(x.title)&&y.year===x.year))out.push(x)};
   if(kind==='steam')put(await steam(q,signal).catch(calmly));
+  if(kind==='MANGA')put(await find(kind,q,signal).catch(calmly));
   if(kind==='film')for(const a of await Promise.all(en.map(n=>find(kind,n,signal).catch(calmly).then(a=>a.filter(x=>norm(x.title).startsWith(norm(n))).slice(0,2)))))put(a);
-  else if(out.length<3)for(const n of en){put(await find(kind,n,signal));if(out.length>2)break}
-  if(!out.length&&kind!=='film')put(await find(kind,q,signal));return out.slice(0,8);
+  else if(out.length<(kind==='MANGA'?1:3))for(const n of en){put(await find(kind,n,signal));if(out.length>2)break}
+  if(!out.length&&kind==='ANIME')put(await find(kind,q,signal));return out.slice(0,8);
 }
 async function find(kind,q,signal){
   if(kind==='steam'){
@@ -528,17 +540,36 @@ async function find(kind,q,signal){
   }
 
   if(kind==='film')return wiki(q,'film',/\b(film|movie|anime)\b/i,/series of|franchise|soundtrack|score|list of|festival|company|director|actor|actress|character|genre/i,signal);
-  const query='query($s:String,$t:MediaType){Page(perPage:8){media(search:$s,type:$t,isAdult:false,sort:SEARCH_MATCH){title{english romaji}coverImage{large}episodes chapters countryOfOrigin format startDate{year}}}}';
-  const r=await fetch('https://graphql.anilist.co',{method:'POST',signal,headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({query,variables:{s:q,t:kind}})});
-  if(!r.ok)throw Error(r.status);
-  const land={KR:'Manhwa',JP:'Manga',CN:'Manhua',TW:'Manhua'};
-  let m=(await r.json()).data.Page.media.filter(x=>x.format!=='NOVEL');
-  if(kind==='MANGA')m=[...m.filter(x=>x.countryOfOrigin==='KR'),...m.filter(x=>x.countryOfOrigin!=='KR')];
-  return m.slice(0,6).map(x=>({title:x.title.english||x.title.romaji,year:x.startDate?.year||'',total:x.episodes||x.chapters||0,cover:x.coverImage?.large||'',type:kind==='MANGA'?land[x.countryOfOrigin]:x.format==='MOVIE'?'Movie':''}));
+  return kind==='ANIME'?anime(q,signal):manga(q,signal);
+}
+const get=async(u,signal)=>{const r=await fetch(u,{signal});if(!r.ok)throw Error(r.status);return r.json()};
+/* anime: TVmaze keeps one show with all its seasons, so the seasons are offered one by one too */
+async function anime(q,signal){
+  const tv='https://api.tvmaze.com/',m=/^(.+?)[\s:,-]+(?:season|сезон|s)\s*(\d{1,2})$/i.exec(q)||/^(.+?)[\s:,-]*(\d{1,2})(?:st|nd|rd|th)?\s*(?:season|сезон)$/i.exec(q),base=m?m[1].trim():q,no=m?+m[2]:0;
+  const row=x=>({id:x.id,title:x.name,year:(x.premiered||'').slice(0,4),total:0,cover:x.image?.original||x.image?.medium||'',thumb:x.image?.medium,type:''});
+  const shows=async()=>{const a=(await get(tv+'search/shows?q='+encodeURIComponent(base),signal)).map(x=>x.show).filter(x=>x.genres?.includes('Anime')||x.type==='Animation'&&/^(Japanese|Chinese|Korean)$/.test(x.language||''));
+    const out=[];for(const[k,x]of a.slice(0,5).entries()){const main=row(x);let se=[];
+      if(k===0||no)se=await get(tv+`shows/${x.id}/seasons`,signal).catch(calmly);
+      se=se.filter(z=>z.premiereDate);const each=z=>({title:x.name+' Season '+z.number,year:z.premiereDate.slice(0,4),total:z.episodeOrder||0,cover:z.image?.original||main.cover,thumb:z.image?.medium||main.thumb,type:''});
+      if(no){const z=se.find(z=>z.number===no);if(z)out.push(no===1&&se.length===1?{...each(z),title:x.name}:each(z));continue}
+      if(x.status==='Ended'&&se.length&&se.every(z=>z.episodeOrder))main.total=se.reduce((t,z)=>t+z.episodeOrder,0);
+      out.push(main);if(se.length>1&&norm(x.name).includes(norm(base)))out.push(...se.filter(z=>z.number>1).slice(0,5).map(each))}
+    return out};
+  const films=async()=>no?[]:(await wiki(q,'anime film',/\bfilm\b/i,/series of|franchise|soundtrack|score|list of|festival|company|director|actor|actress|character|novel|album|song/i,signal,1)).filter(x=>norm(x.title).includes(norm(q))&&(/anim/i.test(x.about)||norm(x.title)===norm(q))).slice(0,3).map(x=>({...x,type:'Movie'}));
+  let bad;const[a,b]=await Promise.all([shows().catch(e=>{if(e.name==='AbortError')throw e;bad=e;return[]}),films().catch(calmly)]);
+  if(bad&&!b.length)throw bad;return(a.length&&norm(a[0].title)===norm(q)||!b.some(x=>norm(x.title)===norm(q))?[...a,...b]:[...b,...a]).slice(0,8);
+}
+/* manhwa, manga and manhua. Korean first, novels left out */
+async function manga(q,signal){
+  let a;try{a=(await get('https://api.mangabaka.org/v2/series/search?limit=12&content_rating=safe&content_rating=suggestive&q='+encodeURIComponent(q),signal)).data}
+  catch(e){if(e.name==='AbortError')throw e;return(await wiki(q,'manhwa manga',/\b(manhwa|webtoon|manga|manhua|web comic|webcomic)\b/i,/character|list of|soundtrack|artist|author|magazine|publisher|film|television|anime/i,signal,1)).map(x=>({...x,type:/manhwa|korean|webtoon/i.test(x.about)?'Manhwa':'Manga',from:'Wikipedia'}))}
+  const name=x=>{const t=x.titles||[],f=(l,o)=>t.find(y=>y.language===l&&(!o||y.traits?.includes('official')))?.title;return f('en',1)||f('en')||f('ko-Latn')||f('ja-Latn')||t[0]?.title};
+  a=(a||[]).filter(x=>/^(manhwa|manga|manhua)$/.test(x.type)&&name(x));const hit=a.filter(x=>x.titles.some(t=>norm(t.title).includes(norm(q))));if(hit.length)a=hit;
+  return[...a.filter(x=>x.type==='manhwa'),...a.filter(x=>x.type!=='manhwa')].slice(0,6).map(x=>({title:name(x).slice(0,120),year:(x.published?.start_date||'').slice(0,4),total:x.status==='completed'&&x.total_chapters||0,cover:x.cover?.x350||x.cover?.x250||'',type:x.type[0].toUpperCase()+x.type.slice(1)}));
 }
 /* the same title twice: the letters decide, or the same picture from the search */
 const norm=s=>String(s).toLowerCase().normalize('NFKC').replace(/[^\p{L}\p{N}]+/gu,'');
-const twin=(title,cover,id)=>{const q=norm(title);return S.items.find(i=>i.list===S.list&&i.id!==id&&(q&&norm(i.title)===q||/^https:/.test(cover||'')&&(i.url===cover||i.cover===cover)))};
+const twin=(title,cover,id)=>{const q=norm(title);return S.items.find(i=>i.list===S.list&&i.id!==id&&(q&&norm(i.title)===q||/^https:/.test(cover||'')&&(i.url===cover||i.cover===cover)&&!/season \d|part \d/i.test(title+i.title)))};
 const shrink=blob=>new Promise((ok,no)=>{const u=URL.createObjectURL(blob),im=new Image();im.onload=()=>{const w=300,h=450,k=Math.max(w/im.width,h/im.height),c=document.createElement('canvas');c.width=w;c.height=h;
   c.getContext('2d').drawImage(im,(w-im.width*k)/2,(h-im.height*k)/2,im.width*k,im.height*k);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.78))};im.onerror=no;im.src=u});
 async function keepCover(id){ /* keep a copy so it shows with no internet */
@@ -546,6 +577,7 @@ async function keepCover(id){ /* keep a copy so it shows with no internet */
   try{const u=i.cover,r=await fetch(u);if(!r.ok)return;const d=await shrink(await r.blob());const j=S.items.find(x=>x.id===id);if(j&&j.cover===u){j.url=u;j.cover=d;await putItem(j)}return true}catch{return false}
 }
 
+const FROM={ANIME:'TVmaze, Wikipedia',MANGA:'MangaBaka',film:'Wikipedia',steam:'Wikidata, Wikipedia'};
 const badHost={};
 async function covers(){ /* quietly, one at a time. A site that says no twice is left alone until next time */
   if(RO||navigator.onLine===false||covers.on)return;covers.on=1;
@@ -598,7 +630,7 @@ function edit(id){
   $('fT').oninput=()=>{check();clearTimeout(t);ac?.abort();const q=$('fT').value.trim(),kind=L().src||(L().kind==='film'?'film':'');if(!kind||q.length<2){$('hits').innerHTML='';return}
     t=setTimeout(async()=>{ac=new AbortController();const mineAc=ac;
       try{const h=await lookup(kind,q,ac.signal);if(mineAc!==ac)return;
-        $('hits').innerHTML=h.map((x,i)=>`<button type="button" data-h="${i}">${/^https:/.test(x.cover)?`<img src="${esc(x.cover)}" alt="" data-c="2">`:'<s></s>'}<span><b>${esc(x.title)}</b><small>${twin(x.title,x.cover,d.id)?`<em>${say('Already on your wall')}</em>`:esc([x.type&&say(x.type),x.year].filter(Boolean).join(', '))}</small></span></button>`).join('')||'<p>'+say('Not found online. Your own spelling is fine.')+'</p>';
+        $('hits').innerHTML=h.map((x,i)=>`<button type="button" data-h="${i}">${/^https:/.test(x.cover)?`<img src="${esc(x.thumb||x.cover)}" alt="" data-c="2">`:'<s></s>'}<span><b>${esc(x.title)}</b><small>${twin(x.title,x.cover,d.id)?`<em>${say('Already on your wall')}</em>`:esc([x.type&&say(x.type),x.year].filter(Boolean).join(', '))}</small></span></button>`).join('')||'<p>'+say('Not found online. Your own spelling is fine.')+'</p>';if(h.length&&FROM[kind])$('hits').insertAdjacentHTML('beforeend',`<small class="from">${say('From {0}',h[0].from||FROM[kind])}</small>`);
         $('hits').onclick=e=>{const b=e.target.closest('[data-h]');if(!b)return;const x=h[b.dataset.h];$('fT').value=x.title;if(x.cover){d.cover=d.url=x.cover}d.year=x.year;d.type=x.type||'';if(x.total)$('fN').value=x.total;$('hits').innerHTML='';$('fT').blur();paint();check()}
       }catch(e){if(e.name!=='AbortError'&&mineAc===ac)$('hits').innerHTML='<p>'+say('Search is offline. You can still type the name yourself.')+'</p>'}
     },380)};
@@ -662,11 +694,22 @@ function addList(){
   if(!$('menu').open)show($('menu'));
 }
 const TIMES={dawn:'Morning',day:'Day',dusk:'Evening',night:'Night'};
+/* everyone whose work is in here */
+function credits(){
+  const a=(u,t)=>`<a href="${u}" target="_blank" rel="noopener">${t}</a>`,by=(u,t,x,l,lu)=>`<li>${a(u,t)}<span>${say(x)}${l?`. ${a(lu,l)}`:''}</span></li>`,cc='https://creativecommons.org/';
+  $('menu').innerHTML=`<div class="in"><div class="hd"><h2>${say('Credits')}</h2><button class="x" aria-label="${say('Close')}">${X}</button></div>
+   <p class="note">${say('Nafuda finds titles and covers with the help of these open projects. It is not made or approved by them.')}</p>
+   <ul class="cred">${by('https://www.tvmaze.com','TVmaze','Anime','CC BY-SA 4.0',cc+'licenses/by-sa/4.0/')}${by('https://mangabaka.org','MangaBaka','Manhwa and manga, collected from AniList, MyAnimeList, Kitsu, MangaUpdates and others','CC BY-NC-SA 4.0',cc+'licenses/by-nc-sa/4.0/')}${by('https://www.wikipedia.org','Wikipedia','Movies and games','CC BY-SA 4.0',cc+'licenses/by-sa/4.0/')}${by('https://www.wikidata.org','Wikidata','Games and Russian names','CC0',cc+'publicdomain/zero/1.0/')}${by('https://store.steampowered.com','Steam','Game covers')}</ul>
+   <p class="note">${say('Covers belong to their owners.')}</p>
+   <p class="note">${say('Fonts: Zen Antique, Zen Kaku Gothic New, Hahmlet, Chakra Petch, Bebas Neue, Playfair Display, Tektur and Oswald, under the SIL Open Font License.')}</p>
+   <p style="margin:0">${say('Designed by {0}, built with Claude.','<b>Drystan</b>')}</p><button type="button" class="back">${say('Back')}</button></div>`;
+  $('menu').scrollTop=0;$('menu').querySelector('.back').onclick=menu;
+}
 function menu(){ /* everything that belongs to no single list */
   const c=l=>S.items.filter(i=>i.list===l.id).length;
   const last=S.backedUp?say('Last backup {0}.',new Date(S.backedUp).toLocaleDateString(dates(),{day:'numeric',month:'long',year:'numeric'}).replace(/\s?г\.$/,'')):say('No backup yet.');
   $('menu').innerHTML=`<div class="in"><div class="hd"><h2>${say('Settings')}</h2><button class="x" aria-label="${say('Close')}">${X}</button></div>
-   <div class="rows acts"><button type="button" id="gSync"><b>${say('Sync your devices')}</b><small>${Y.key?esc(Y.msg||say('On')):say('Off')}</small></button>${still.matches||!CSS.supports('width:1cqw')?'':`<button type="button" id="gLive" aria-pressed="${!S.still}"><b>${say('Moving pictures')}</b><small>${S.still?say('Off'):say('On')}</small></button>`}<button type="button" id="gTime"><b>${say('Lake in the menu')}</b><small>${say(TIMES[pref('time')]||'By the clock')}</small></button><button type="button" id="gSnd" aria-pressed="${pref('snd')==='1'}"><b>${say('Sounds')}</b><small>${pref('snd')==='1'?say('On'):say('Off')}</small></button><button type="button" id="gLang"><b>${say('Language')}</b><small>${RU?'Русский':'English'}</small></button></div>
+   <div class="rows acts"><button type="button" id="gSync"><b>${say('Sync your devices')}</b><small>${Y.key?esc(Y.msg||say('On')):say('Off')}</small></button>${still.matches||!CSS.supports('width:1cqw')?'':`<button type="button" id="gLive" aria-pressed="${!S.still}"><b>${say('Moving pictures')}</b><small>${S.still?say('Off'):say('On')}</small></button>`}<button type="button" id="gTime"><b>${say('Lake in the menu')}</b><small>${say(TIMES[pref('time')]||'By the clock')}</small></button><button type="button" id="gSnd" aria-pressed="${pref('snd')==='1'}"><b>${say('Sounds')}</b><small>${pref('snd')==='1'?say('On'):say('Off')}</small></button><button type="button" id="gLang"><b>${say('Language')}</b><small>${RU?'Русский':'English'}</small></button><button type="button" id="gCred"><b>${say('Credits')}</b><small></small></button></div>
    <div><div class="lab">${say('Your lists')}</div><div class="rows acts mine">${S.lists.map(l=>`<button type="button" data-e="${esc(l.id)}"><svg viewBox="0 0 22 22" style="color:var(--acc)">${ICON[l.sky]}</svg><b>${esc(nm(l))}</b><small>${say('{0}, edit',c(l))}</small></button>`).join('')}</div></div>
    <div style="display:grid;gap:10px"><p class="note">${last} ${say('A backup is one file with everything in it.')}</p>
    <div class="go" style="grid-template-columns:1fr 1fr"><button class="btn" id="out">${say('Back up')}</button><button class="btn q" id="inn">${say('Restore')}</button></div><input type="file" id="inf" accept=".json,application/json" hidden></div></div>`;
@@ -674,6 +717,7 @@ function menu(){ /* everything that belongs to no single list */
   $('gTime').onclick=()=>{const k=['',...Object.keys(TIMES)],t=k[(k.indexOf(pref('time'))+1)%k.length];pref('time',t);lake.kept=t;$('gTime').lastChild.textContent=say(TIMES[t]||'By the clock');water()};
   $('gSnd').onclick=()=>{const on=pref('snd')!=='1';pref('snd',on?'1':'0');$('gSnd').setAttribute('aria-pressed',on);$('gSnd').lastChild.textContent=say(on?'On':'Off');sound('drop')};
   $('gLang').onclick=()=>{RU=!RU;pref('lang',RU?'ru':'en');words();draw();menu();if(Y.key){Y.msg='';sync().then(()=>{if($('gSync'))$('gSync').lastChild.textContent=Y.msg})}for(const w of SKIES)type(w)};
+  $('gCred').onclick=credits;
   $('gSync').onclick=syncView;
   $('menu').querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>editList(b.dataset.e));
   $('out').onclick=async()=>{const f=new File([JSON.stringify({app:'nafuda',v:1,lists:S.lists,items:S.items})],`nafuda-${today()}.json`,{type:'application/json'});

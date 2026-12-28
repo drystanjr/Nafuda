@@ -33,7 +33,7 @@ The lake follows your clock: a pink morning, a blue day, a sunset, and a night w
 - **Rate from 1 to 10.** Tags go from red to green, so the wall shows what was good at a glance.
 - **Keep your place.** What you are in the middle of is a plank that fills up. Tap +1 after each episode or chapter, and undo it if your thumb slipped.
 - **Track everything:** finished, in progress, up next, or dropped (the tag gets cut in half).
-- **Finds titles for you,** with covers and years, also when you type the name in Russian.
+- **Finds titles for you,** with covers, years and seasons, also when you type the name in Russian.
 - **No doubles.** Add something you already have and the app tells you first.
 - **Pin your favorites.** Up to five per list hang at the front of the wall.
 - **Make it yours.** Rename, reorder, delete or add lists, and choose a world for each.
@@ -55,12 +55,20 @@ The lake follows your clock: a pink morning, a blue day, a sunset, and a night w
 
 ## Your data
 
-Your list is saved on your device. There are no accounts, ads or trackers. When you search for a title, the words you type go to AniList, Wikidata or Wikipedia. If you turn on sync, your list is saved as an unlisted gist in your own GitHub account.
+Your list is saved on your device. There are no accounts, ads or trackers. When you search for a title, the words you type go to TVmaze, MangaBaka, Wikidata or Wikipedia. If you turn on sync, your list is saved as an unlisted gist in your own GitHub account.
 
 ## Made with
 
 Plain HTML, CSS and JavaScript, with no frameworks. All the worlds are original 3D scenes made with Blender, and the light around the black hole is calculated.
 
-Titles and covers come from [AniList](https://anilist.co), [Wikidata](https://www.wikidata.org), [Wikipedia](https://www.wikipedia.org) and Steam. Covers belong to their owners. Fonts: Zen Antique, Zen Kaku Gothic New, Hahmlet, Chakra Petch, Bebas Neue, Playfair Display, Tektur and Oswald, all under the SIL Open Font License.
+## Credits
+
+- **Anime:** [TVmaze](https://www.tvmaze.com), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
+- **Manhwa and manga:** [MangaBaka](https://mangabaka.org), [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). It collects data from AniList, MyAnimeList, Kitsu, MangaUpdates and others.
+- **Movies and games:** [Wikipedia](https://www.wikipedia.org), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
+- **Games and Russian names:** [Wikidata](https://www.wikidata.org), CC0
+- **Game covers:** Steam
+
+Nafuda is not made or approved by these projects. Covers belong to their owners. Fonts: Zen Antique, Zen Kaku Gothic New, Hahmlet, Chakra Petch, Bebas Neue, Playfair Display, Tektur and Oswald, all under the SIL Open Font License.
 
 Designed by **Drystan**, built with Claude.
